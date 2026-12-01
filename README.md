@@ -16,8 +16,10 @@ từ mạch **ESP32 + cảm biến chuyển động PIR** và điều khiển đ
 .
 ├── index.html                     # Toàn bộ ứng dụng (HTML + CSS + JS)
 ├── README.md
-└── firmware/
-    └── esp32_motion_led.ino       # Firmware gốc + đã thêm CORS cho API
+├── firmware/
+│   └── esp32_motion_led.ino       # Firmware ESP32 (đã nhúng sẵn app + CORS)
+└── tools/
+    └── build_firmware.py          # Nhúng index.html vào firmware
 ```
 
 ## Cách hoạt động
@@ -30,56 +32,45 @@ App gọi trực tiếp 3 endpoint trên ESP32:
 | `GET /api/mode?m=auto\|on\|off` | Đổi chế độ |
 | `GET /api/hold?s=<giây>` | Đổi thời gian giữ đèn (1–600 giây) |
 
-Vì app chạy trên máy chủ khác (laptop/điện thoại) nên firmware **phải trả header CORS**.
-File `firmware/esp32_motion_led.ino` đã bật sẵn CORS (hàm `addCors()`), bạn chỉ cần nạp lại.
+Firmware đã **nhúng sẵn app** và phục vụ nó ngay trên mạch (cùng origin) nên không cần CORS.
+Hàm `addCors()` vẫn được giữ để khi chạy app từ laptop/điện thoại khác origin vẫn gọi được API.
 
 ---
 
-## Các bước chạy
+## Deploy lên ESP32 (khuyên dùng — không cần laptop)
 
-### 1. Nạp firmware (đã có CORS)
+Firmware `firmware/esp32_motion_led.ino` **đã nhúng sẵn toàn bộ app**. Chỉ cần nạp firmware,
+rồi điện thoại mở địa chỉ IP của mạch — app **tự kết nối**, không phải nhập IP.
 
 1. Mở `firmware/esp32_motion_led.ino` bằng **Arduino IDE**.
-2. Sửa 2 dòng đầu:
+2. Sửa 2 dòng đầu (WiFi):
    ```cpp
    const char* WIFI_SSID = "TEN_WIFI_CUA_BAN";
    const char* WIFI_PASS = "MAT_KHAU_WIFI";
    ```
-3. Chọn board **ESP32** và cổng COM, bấm **Upload**.
-4. Mở **Serial Monitor** (115200) — ghi lại dòng:
+3. Chọn board **ESP32** và cổng COM → bấm **Upload**.
+4. Mở **Serial Monitor** (115200) — ghi lại IP:
    ```
    Mo dia chi nay tren dien thoai: http://192.168.1.50
    ```
-   → `192.168.1.50` chính là **IP của ESP32** bạn sẽ nhập vào app.
+5. Điện thoại **cùng WiFi** → mở `http://192.168.1.50` → app tự hiển thị dữ liệu thật.
+6. Thêm vào màn hình chính (mục dưới) để dùng như app.
 
-### 2. Chạy app (trên laptop, cùng WiFi với ESP32)
+> Muốn sửa giao diện? Chỉnh `index.html` rồi chạy `python tools/build_firmware.py`
+> để nhúng lại vào firmware trước khi Upload.
 
-Mở Terminal tại thư mục dự án (chứa `index.html`):
+### (Tùy chọn) Chạy app từ laptop
 
-```bash
-# Windows (PowerShell/CMD/Git Bash) — nếu có Python:
-python -m http.server 8099
-
-# hoặc dùng Node:
-npx serve -l 8099 .
-```
-
-Xem IP LAN của laptop:
+Dùng khi muốn sửa app mà không nạp lại mạch:
 
 ```bash
-ipconfig        # Windows: dòng "IPv4 Address", ví dụ 192.168.1.10
+python -m http.server 8099     # trong thư mục dự án (chứa index.html)
 ```
 
-> Nếu Windows hỏi tường lửa → chọn **Allow access** cho Python/Node.
+Điện thoại **cùng WiFi** mở `http://<IP-laptop>:8099`, nhập IP ESP32 → **Kết nối**
+(firmware đã bật CORS). Chưa có phần cứng? Bấm **Dùng dữ liệu mẫu (Demo)**.
 
-### 3. Mở app trên điện thoại
-
-1. Điện thoại kết nối **cùng một mạng WiFi** với laptop và ESP32.
-2. Mở trình duyệt, vào: `http://<IP-laptop>:8099` — ví dụ `http://192.168.1.10:8099`.
-3. Ở màn hình "Kết nối tới đèn cảm biến", nhập **IP của ESP32** (bước 1), bấm **Kết nối**.
-   - Chưa có phần cứng? Bấm **Dùng dữ liệu mẫu (Demo)**.
-
-### 4. Thêm vào màn hình chính (giống app thật)
+### Thêm vào màn hình chính (giống app thật)
 
 - **Android (Chrome):** menu ⋮ → *Thêm vào Màn hình chính*.
 - **iPhone (Safari):** nút Chia sẻ → *Thêm vào Màn hình chính*.
@@ -119,3 +110,4 @@ Cấu hình được lưu trong `localStorage` của trình duyệt, mở lại 
 - Poll bằng `setTimeout` đệ quy (không chồng request), timeout mỗi lần 4 giây.
 - Khi mất kết nối, app tự thử lại mỗi 3 giây và giữ nguyên giao diện.
 - Lệnh đổi chế độ/thời gian cập nhật lạc quan (optimistic) rồi hoàn tác nếu gửi thất bại.
+- Khi app được ESP32 phục vụ trực tiếp (cùng origin), app tự dò `/api/status` và kết nối luôn.

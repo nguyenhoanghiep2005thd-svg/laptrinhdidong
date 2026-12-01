@@ -508,7 +508,7 @@ function disconnect() {
   clearTimeout(pollTimer);
   render();
   syncSettingsFields();
-  openModal();
+  boot();
 }
 
 function setPollInterval(v) {
@@ -612,17 +612,49 @@ function render() {
 }
 
 /* ────────────── Khởi động ────────────── */
-render();
-if (cfg.demo) {
-  app.connected = true;
-  app.tried = true;
+// Nếu app được phục vụ trực tiếp từ ESP32 (cùng origin) thì tự kết nối,
+// không bắt người dùng nhập IP.
+async function probeSameOrigin() {
+  if (location.protocol !== "http:" && location.protocol !== "https:") return false;
+  try {
+    const { signal, done } = withTimeout(2500);
+    const res = await fetch("/api/status", { signal, cache: "no-store" });
+    done();
+    if (!res.ok) return false;
+    const j = await res.json();
+    if (!("led" in j) || !("motion" in j)) return false;
+    cfg.base = location.origin;
+    saveCfg();
+    app.esp = j;
+    app.connected = true;
+    app.tried = true;
+    syncSettingsFields();
+    render();
+    pollNow();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function boot() {
   render();
-  poll();
-} else if (cfg.base) {
-  poll();
-} else {
+  if (cfg.demo) {
+    app.connected = true;
+    app.tried = true;
+    render();
+    poll();
+    return;
+  }
+  if (cfg.base) {
+    poll();
+    return;
+  }
+  if (await probeSameOrigin()) return;
   openModal();
 }
+
+boot();
 </script>
 </body>
 </html>
