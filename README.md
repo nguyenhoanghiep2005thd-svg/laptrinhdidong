@@ -132,6 +132,8 @@ Cấu hình được lưu trong `localStorage` của trình duyệt, mở lại 
 | Điện thoại mở `http://<IP-laptop>:8099` không được | Laptop chặn tường lửa, hoặc điện thoại khác mạng. Cho phép Python/Node qua firewall, kiểm tra cùng WiFi. |
 | Trang mở được nhưng không có dữ liệu | ESP32 và laptop khác dải mạng (ví dụ 2.4GHz vs 5GHz guest). Đưa về cùng mạng LAN. |
 | IP ESP32 thay đổi mỗi lần khởi động | Vào router gán DHCP tĩnh cho MAC của ESP32, hoặc cập nhật lại IP trong tab Cài đặt. |
+| Build APK lỗi `PKIX path building failed` | Antivirus (Avast/ESET/Kaspersky) quét HTTPS khiến Gradle không tải được dependency. Tạm tắt *SSL scanning* / *Web Shield*, hoặc import root CA của antivirus vào truststore của JDK rồi chạy Gradle với `-Djavax.net.ssl.trustStore=...`. |
+| Gradle lỗi `Invalid filename ... \Users\...` khi build | Đường dẫn chứa ký tự có dấu (ví dụ tên user). Đặt `GRADLE_USER_HOME` và Android SDK ở đường dẫn ASCII (ví dụ `D:\gradlehome`, `D:\androidsdk`). |
 
 > App chạy qua `http://` (không phải HTTPS). Một số trình duyệt chặn gọi HTTP khi trang
 > được mở bằng HTTPS — hãy mở app bằng `http://` như hướng dẫn ở trên.
