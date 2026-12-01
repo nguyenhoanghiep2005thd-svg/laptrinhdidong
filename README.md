@@ -9,18 +9,52 @@ từ mạch **ESP32 + cảm biến chuyển động PIR** và điều khiển đ
 - Chỉnh thời gian giữ đèn: 5s · 10s · 30s · 1 phút · 3 phút.
 - Tự làm mới mỗi 1 giây, tự kết nối lại khi mất mạng.
 - Có **chế độ Demo** để xem thử giao diện khi chưa có phần cứng.
+- Đóng gói được thành **APK Android** bằng Capacitor.
+
+## Tải APK (Android)
+
+APK debug có sẵn trong repo:
+
+**[⬇ apk/den-cam-sensor-1.0-debug.apk](https://github.com/nguyenhoanghiep2005thd-svg/laptrinhdidong/raw/main/apk/den-cam-sensor-1.0-debug.apk)**
+
+1. Tải file APK trên điện thoại → mở → cho phép *Cài đặt ứng dụng không rõ nguồn gốc*.
+2. Mở app **Đèn cảm biến**, nhập IP của ESP32 (ví dụ `192.168.1.50`) → **Kết nối**.
+3. Điện thoại phải kết nối **cùng WiFi** với ESP32.
+
+> APK cho phép gọi HTTP thường (`usesCleartextTraffic`), nên không bị lỗi mixed-content
+> như khi mở bản GitHub Pages bằng HTTPS.
 
 ## Cấu trúc
 
 ```
 .
 ├── index.html                     # Toàn bộ ứng dụng (HTML + CSS + JS)
-├── README.md
+├── apk/
+│   └── den-cam-sensor-1.0-debug.apk  # APK Android (bản debug, ký tự động)
+├── capacitor.config.json          # Cấu hình Capacitor (androidScheme http, cleartext)
+├── package.json                   # Script copy:web / sync / apk
+├── android/                       # Project Android do Capacitor sinh ra
 ├── firmware/
 │   └── esp32_motion_led.ino       # Firmware ESP32 (đã nhúng sẵn app + CORS)
 └── tools/
     └── build_firmware.py          # Nhúng index.html vào firmware
 ```
+
+## Build lại APK
+
+Yêu cầu: Node.js, JDK 21, Android SDK (platform 36, build-tools 36.x).
+
+```bash
+npm install
+npm run copy:web          # index.html -> www/index.html
+npx cap sync android
+cd android
+./gradlew assembleDebug   # -> app/build/outputs/apk/debug/app-debug.apk
+```
+
+- Đổi tên app / package: `capacitor.config.json` (`appName`, `appId`).
+- Cần `android:usesCleartextTraffic="true"` trong `android/app/src/main/AndroidManifest.xml`
+  để gọi `http://<IP-ESP32>`; cấu hình này đã được set sẵn.
 
 ## Cách hoạt động
 

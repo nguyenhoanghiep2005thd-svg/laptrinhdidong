@@ -1,0 +1,16 @@
+{
+  "name": "laptrinhdidong",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ESP32 motion-sensor mobile app (Capacitor Android wrapper)",
+  "scripts": {
+    "copy:web": "node -e \"const fs=require('fs');fs.mkdirSync('www',{recursive:true});fs.copyFileSync('index.html','www/index.html')\"",
+    "sync": "npm run copy:web && cap sync android",
+    "apk": "npm run sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^9.0.0"
+  }
+}

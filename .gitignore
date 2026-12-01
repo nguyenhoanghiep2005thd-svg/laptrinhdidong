@@ -1,0 +1,20 @@
+# Node / Capacitor
+node_modules/
+www/
+
+# Android build artifacts
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+
+# Local build helpers (contain machine-specific certs)
+.truststore.jks
+.avast-ca.cer
+
+# OS
+.DS_Store
+Thumbs.db
